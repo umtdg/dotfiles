@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     ./modules/core.nix
     ./modules/shell.nix
+    ./modules/dev.nix
   ];
 
   system.stateVersion = "26.05";
