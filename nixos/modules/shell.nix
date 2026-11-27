@@ -19,7 +19,6 @@
   users.users.ahsoka.shell = pkgs.zsh;
 
   environment.systemPackages = with pkgs; [
-    alacritty
     fzf
     tmux
   ];
