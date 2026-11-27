@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     ./modules/core.nix
     ./modules/shell.nix
+    ./modules/desktop.nix
     ./modules/dev.nix
   ];
 
