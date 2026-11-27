@@ -12,14 +12,17 @@
     extraGroups = [ "wheel" ];
   };
 
+  environment.systemPackages = with pkgs; [
+    ccache
+    git
+    gnupg
+    stow
+    vim
+  ];
+
   services.openssh.enable = true;
 
-  environment.systemPackages = with pkgs; [
-    vim
-    git
-    stow
-    gnupg
-  ];
+  programs.ccache.enable = true;
 }
 
 # vim: ai et sw=2 ts=2 sts=2
