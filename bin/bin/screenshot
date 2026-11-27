@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 
-filename="$HOME/Pictures/Screenshot_$(date +%F_%H-%M-%S).png"
+declare pictures_dir
+pictures_dir="$(xdg-user-dir PICTURES)"
+
+filename="${pictures_dir:-$HOME/Pictures}/Screenshot_$(date +%F_%H-%M-%S).png"
 
 function get_focused_monitor() {
   declare jq_script='.[] | select(.focused) | .name'

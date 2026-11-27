@@ -12,6 +12,12 @@
     extraGroups = [ "wheel" ];
   };
 
+  systemd.user.tmpfiles.rules = map (d: "d %h/${d} 0755 - - -") [
+    "Documents"
+    "Downloads"
+    "Picutres"
+  ];
+
   # Packages
   environment.systemPackages = with pkgs; [
     ccache
