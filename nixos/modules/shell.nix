@@ -18,7 +18,10 @@
 
   users.users.ahsoka.shell = pkgs.zsh;
 
-  environment.systemPackages = with pkgs; [ fzf ];
+  environment.systemPackages = with pkgs; [
+    fzf
+    tmux
+  ];
 }
 
 # vim: ai et sw=2 ts=2 sts=2
