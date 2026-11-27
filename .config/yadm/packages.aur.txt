@@ -1,8 +1,0 @@
-docker-credential-pass
-oh-my-zsh-git
-proton-pass-bin
-proton-pass-cli-bin
-sddm-theme-sugar-candy-git
-wayfreeze-git
-zsh-fzf-plugin-git
-zsh-theme-powerlevel10k
