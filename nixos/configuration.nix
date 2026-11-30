@@ -6,6 +6,7 @@
     ./modules/shell.nix
     ./modules/desktop.nix
     ./modules/dev.nix
+    ./modules/login.nix
   ];
 
   system.stateVersion = "26.05";
