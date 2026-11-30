@@ -1,15 +1,15 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
-  wallpaper = /home/ahsoka/dotfiles/wallpaper/.local/share/backgrounds/background.png;
+  wallpaper = /home/ahsoka/dotfiles/wallpaper/.local/share/backgrounds/background;
 
   sugarCandy = pkgs.stdenvNoCC.mkDerivation {
     pname = "sddm-sugar-candy";
     version = "git";
-    src = {
-      owner = "Kangie";
-      repo = "sddm-sugar-candy";
-      rev = "d31dbf58286ecdcd3a490cd0c9d9ba2f15c26920";
-      hash = lib.fakeHash;
+    src = pkgs.fetchFromGitLab {
+      owner = "Matt.Jolly";
+      repo = "sddm-eucalyptus-drop";
+      rev = "0b82ca465b7dac6d7ff15ebaf1b2f26daba5d126";
+      hash = "sha256-SUOqcK7fGb5OnWmB4Wenqr9PPiagYUoEHjLd5CM6fyk=";
     };
     dontBuild = true;
     installPhase = ''
@@ -26,14 +26,14 @@ in
     enable = true;
     wayland.enable = true;
     theme = "sugar-candy";
-    extraPackages = with pkgs.libsForQt5.qt5; [
-      qtgraphicaleffects
-      qtquickcontrols2
+    extraPackages = with pkgs.kdePackages; [
       qtsvg
+      qt5compat
+      qtdeclarative
     ];
   };
 
-  security.pam.services.sddm.enableGnomeKeryring = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
 
   environment.systemPackages = [
     sugarCandy
