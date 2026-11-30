@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   fonts.packages = with pkgs; [
     noto-fonts
@@ -8,8 +8,27 @@
 
   environment = {
     systemPackages = with pkgs; [
+      gsettings-desktop-schemas
+      kdePackages.breeze
+      kdePackages.breeze-gtk
+      kdePackages.breeze-icons
+      libsForQt5.qt5ct
+      qt6Packages.qt6ct
+      thunar
       xdg-user-dirs
     ];
+
+    pathsToLink = [
+      "/share/qt5ct"
+      "/share/qt6ct"
+      "/share/themes"
+    ];
+
+    sessionVariables = {
+      ELECTRON_OZONE_PLATFORM_HINT = "wayland";
+      QT_QPA_PLATFORM = "wayland";
+      QT_QPA_PLATFORMTHEME = "qt6ct";
+    };
 
     etc."sway/config.d/10-nix.conf".text = ''
       exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
@@ -33,7 +52,23 @@
     ];
   };
 
+  programs.dconf = {
+    enable = true;
+    profiles.user.databases = [{
+      settings."org/gnome/desktop/interface" = {
+        gtk-theme = "Breeze-Dark";
+        icon-theme = "breeze-dark";
+        cursor-theme = "breeze_cursors";
+        cursor-size = lib.gvariant.mkInt32 24;
+        font-name = "Noto Sans 10";
+        color-scheme = "prefer-dark";
+      };
+    }];
+  };
+
   security.polkit.enable = true;
+
+  qt.enable = true;
 
   xdg.portal = {
     enable = true;

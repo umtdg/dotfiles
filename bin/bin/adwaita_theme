@@ -8,7 +8,7 @@ declare -A gtk_dirs=(
 
 themes_dirlist=(
   "$HOME/.themes"
-  "/usr/share/themes"
+  "/run/current-system/sw/share/themes"
 )
 theme=''
 theme_files=(
