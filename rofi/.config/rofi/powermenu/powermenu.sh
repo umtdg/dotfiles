@@ -49,7 +49,7 @@ case $choice in
         confirm_and_take_action systemctl reboot
         ;;
     "$lock")
-        swaylock -e -f -i "$HOME/.lock.png"
+        swaylock -e -f -i "$HOME/.local/share/backgrounds/lock"
         ;;
     "$logout")
         confirm_and_take_action swaymsg exit

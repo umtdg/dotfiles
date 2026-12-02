@@ -1,6 +1,6 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, dotfiles, ... }:
 let
-  background = /home/ahsoka/dotfiles/wallpaper/.local/share/backgrounds/background;
+  background = /. + "${dotfiles}/wallpaper/.local/share/backgrounds/background";
 
   theme = pkgs.sddm-astronaut.override (
     lib.optionalAttrs (builtins.pathExists background) {

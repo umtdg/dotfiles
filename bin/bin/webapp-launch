@@ -11,5 +11,5 @@ exec setsid swaymsg exec -- $( \
     sed \
     -n \
     's/^Exec=\([^ ]*\).*/\1/p' \
-    {~/.local,~/.nix-profile,/usr}/share/applications/$browser 2>/dev/null | head -1 \
+    {~/.local,~/.nix-profile,/usr,/run/current-system/sw}/share/applications/$browser 2>/dev/null | head -1 \
 ) --app="$1" "${@:2}"

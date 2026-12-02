@@ -36,7 +36,7 @@
   systemd.user.tmpfiles.rules = map (d: "d %h/${d} 0755 - - -") [
     "Documents"
     "Downloads"
-    "Picutres"
+    "Pictures"
   ];
 
   environment.sessionVariables = {
@@ -70,11 +70,16 @@
     wget
   ];
 
-  services.openssh.enable = true;
-
-  services.dbus.packages = with pkgs; [ gcr ];
-
   programs.ccache.enable = true;
+
+  programs.gnupg.agent = {
+    enable = true;
+    pinentryPackage = pkgs.pinentry-gnome3;
+    settings = {
+      default-cache-ttl = 600;
+      max-cache-ttl = 7200;
+    };
+  };
 }
 
 # vim: ai et sw=2 ts=2 sts=2

@@ -17,7 +17,6 @@
     automake
     binutils
     bison
-    ccache
     cmake
     flex
     gcc

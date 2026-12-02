@@ -5,7 +5,6 @@
   environment.systemPackages = with pkgs; [
     fzf
     tmux
-    gnupg
     zsh-powerlevel10k
   ];
 
@@ -31,15 +30,6 @@
   };
 
   programs.ssh.startAgent = true;
-
-  programs.gnupg.agent = {
-    enable = true;
-    pinentryPackage = pkgs.pinentry-gnome3;
-    settings = {
-      default-cache-ttl = 600;
-      max-cache-ttl = 7200;
-    };
-  };
 }
 
 # vim: ai et sw=2 ts=2 sts=2

@@ -1,6 +1,6 @@
 # shared config for bash and zsh
 
-GPT_TTY="$(tty)"
+GPG_TTY="$(tty)"
 export GPG_TTY
 
 # General aliases
