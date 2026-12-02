@@ -1,5 +1,16 @@
-{ pkgs, ... }:
+{ pkgs, user, ... }:
 {
+  users.users.${user}.shell = pkgs.zsh;
+
+  environment.systemPackages = with pkgs; [
+    fzf
+    tmux
+    gnupg
+    zsh-powerlevel10k
+  ];
+
+  services.gnome.gcr-ssh-agent.enable = false;
+
   programs.zsh = {
     enable = true;
 
@@ -8,7 +19,10 @@
 
     ohMyZsh = {
       enable = true;
-      plugins = [ "git" ];
+      plugins = [
+        "git"
+        "fzf"
+      ];
     };
 
     promptInit = ''
@@ -16,12 +30,16 @@
     '';
   };
 
-  users.users.ahsoka.shell = pkgs.zsh;
+  programs.ssh.startAgent = true;
 
-  environment.systemPackages = with pkgs; [
-    fzf
-    tmux
-  ];
+  programs.gnupg.agent = {
+    enable = true;
+    pinentryPackage = pkgs.pinentry-gnome3;
+    settings = {
+      default-cache-ttl = 600;
+      max-cache-ttl = 7200;
+    };
+  };
 }
 
 # vim: ai et sw=2 ts=2 sts=2

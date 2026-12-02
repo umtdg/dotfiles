@@ -20,9 +20,6 @@ style = "Italic"
 family = "Iosevka Nerd Font"
 style = "Regular"
 
-[terminal]
-shell = "/bin/zsh"
-
 [window]
 dynamic_title = true
 

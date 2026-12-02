@@ -2,12 +2,23 @@
 {
   imports = [
     ./hardware-configuration.nix
+
+    ./modules/boot.nix
     ./modules/core.nix
     ./modules/shell.nix
-    ./modules/desktop.nix
-    ./modules/dev.nix
     ./modules/login.nix
+    ./modules/desktop.nix
+    ./modules/audio.nix
+    ./modules/dev.nix
+    ./modules/apps.nix
+
+    ./modules/vm.nix
   ];
+
+  _module.args = {
+    user = "umtdg";
+    dotfiles = "/home/umtdg/dotfiles";
+  };
 
   system.stateVersion = "26.05";
 }
