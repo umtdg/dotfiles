@@ -1,0 +1,11 @@
+{
+    "modules-right": [
+        "sway/language",
+        "memory",
+        "cpu",
+        "network",
+        "pulseaudio",
+        "idle_inhibitor",
+        "clock"
+    ]
+}

@@ -17,13 +17,10 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  networking = {
-    hostName = "tatooine";
-    networkmanager.enable = true;
-  };
-
   time.timeZone = "Europe/Istanbul";
   i18n.defaultLocale = "en_US.UTF-8";
+
+  networking.networkmanager.enable = true;
 
   users.users.${user} = {
     isNormalUser = true;
@@ -65,9 +62,11 @@
     ripgrep
     rsync
     stow
+    unzip
     usbutils
     vim
     wget
+    zip
   ];
 
   programs.ccache.enable = true;
@@ -80,6 +79,8 @@
       max-cache-ttl = 7200;
     };
   };
+
+  services.openssh.enable = true;
 }
 
 # vim: ai et sw=2 ts=2 sts=2

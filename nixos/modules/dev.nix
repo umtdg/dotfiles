@@ -22,6 +22,7 @@
     gcc
     gdb
     gnumake
+    lazygit
     neovim
     nodejs
     opencode
