@@ -1,9 +1,12 @@
 {
-  description = "Starter Configuration for MacOS and NixOS";
+  description = "Configuration for NixOS, macOS, and other Linux distros";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    home-manager.url = "github:nix-community/home-manager";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpgks.follows = "nixpgks";
+    };
     darwin = {
       url = "github:LnL7/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -23,12 +26,6 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-
-    # TODO(umtdg): Remove when opencode v2 is in unstable nixpkgs
-    opencode = {
-      url = "github:anomalyco/opencode/v2.0.15";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -45,9 +42,12 @@
     }@inputs:
     let
       homeConfigurationUsers = [ "ulakbulut" ];
+
       linuxSystems = [ "x86_64-linux" ];
       darwinSystems = [ "aarch64-darwin" ];
+
       forAllSystems = f: nixpkgs.lib.genAttrs (linuxSystems ++ darwinSystems) f;
+
       devShell =
         system:
         let
@@ -66,6 +66,7 @@
               '';
             };
         };
+
       mkApp = scriptName: system: {
         type = "app";
         program = "${
@@ -77,12 +78,41 @@
           '')
         }/bin/${scriptName}";
       };
+
+      mkNixos =
+        {
+          host,
+          user,
+          system ? "x86_64-linux",
+        }:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = inputs // {
+            inherit user host;
+          };
+
+          modules = [
+            { nixpkgs.hostPlatform = system; }
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "hm-bak";
+                extraSpecialArgs = { inherit user host; };
+                users.${user} = import ./modules/nixos/home-manager.nix;
+              };
+            }
+            ./hosts/nixos/${host}
+          ];
+        };
+
       mkLinuxApps = system: {
         "bootstrap" = mkApp "bootstrap" system;
         "build" = mkApp "build" system;
         "build-switch" = mkApp "build-switch" system;
         "clean" = mkApp "clean" system;
       };
+
       mkDarwinApps = system: {
         "build" = mkApp "build" system;
         "build-switch" = mkApp "build-switch" system;
@@ -94,6 +124,23 @@
       devShells = forAllSystems devShell;
       apps =
         nixpkgs.lib.genAttrs linuxSystems mkLinuxApps // nixpkgs.lib.genAttrs darwinSystems mkDarwinApps;
+
+      nixosConfigurations = {
+        tatooine = mkNixos {
+          host = "tatooine";
+          user = "skywalker";
+        };
+
+        naboo = mkNixos {
+          host = "naboo";
+          user = "ahsoka";
+        };
+
+        nixvm = mkNixos {
+          host = "nixvm";
+          user = "umtdg";
+        };
+      };
 
       darwinConfigurations = nixpkgs.lib.genAttrs darwinSystems (
         system:

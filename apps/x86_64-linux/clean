@@ -1,20 +1,27 @@
-#!/bin/sh -e
+#!/usr/bin/env bash
 
 RED='\033[1;31m'
 GREEN='\033[1;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-echo -e "${YELLOW}Cleaning up old system generations and boot files...${NC}"
+if [ -e /etc/NIXOS ]; then
+    echo -e "${YELLOW}Cleaning up old system generations and boot files...${NC}"
 
-# Clean up old generations (older than 7 days)
-echo -e "${YELLOW}Removing old system generations...${NC}"
-sudo nix-collect-garbage --delete-older-than 7d
+    # Clean up old generations (older than 7 days)
+    echo -e "${YELLOW}Removing old system generations...${NC}"
+    sudo nix-collect-garbage --delete-older-than 7d
 
-# Clean up boot partition by reinstalling bootloader
-echo -e "${YELLOW}Cleaning up boot partition...${NC}"
-sudo nixos-rebuild boot --flake .#aarch64-linux --install-bootloader
+    # Clean up boot partition by reinstalling bootloader
+    echo -e "${YELLOW}Cleaning up boot partition...${NC}"
+    sudo nixos-rebuild boot --flake ".#$(hostname)" --install-bootloader
 
-echo -e "${GREEN}Cleanup complete!${NC}"
-echo -e "${YELLOW}Boot partition status:${NC}"
-df -h /boot
+    echo -e "${GREEN}Cleanup complete!${NC}"
+    echo -e "${YELLOW}Boot partition status:${NC}"
+    df -h /boot
+else
+    echo -e "${YELLOW}Removing old home-manager generations...${NC}"
+    nix-collect-garbage --delete-older-than 7d
+fi
+
+echo -e "${YELLOW}Cleanup complete!${NC}"

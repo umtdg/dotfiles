@@ -2,6 +2,71 @@
 let
   name = "Umut Dag";
   email = "me@umtdg.com";
+
+  shellEnv = ''
+    function insert_path() {
+      local new_path="$1"
+      local prepend="$2"
+    }
+
+    case ":$PATH:" in
+      *:"$new_path":*) ;;
+      *)
+        if [ -z "$prepend" ]; then
+          PATH="''${PATH:+$PATH:}''${new_path}"
+        else
+          PATH="''${new_path}''${PATH:+:$PATH}"
+        fi
+        ;;
+    esac
+
+    insert_path "$HOME/.local/share/bin"
+    insert_path "$HOME/.nix-profile/bin" 1
+    export PATH
+
+    export EDITOR="nvim"
+    export VISUAL="nvim"
+
+    export LESS='-iFNR --use-color -Dd+r$Du+b'
+    export LESS_TERMCAP_mb=$'\E[1;31m'
+    export LESS_TERMCAP_md=$'\E[1;36m'
+    export LESS_TERMCAP_me=$'\E[0m'
+    export LESS_TERMCAP_so=$'\E[01;33m'
+    export LESS_TERMCAP_se=$'\E[0m'
+    export LESS_TERMCAP_us=$'\E[1;32m'
+    export LESS_TERMCAP_ue=$'\E[0m'
+
+    export MANPAGER="less -R --use-color -Dd+r -Du+b"
+
+    export CMAKE_C_COMPILER_LAUNCHER=ccache
+    export CMAKE_CXX_COMPILER_LAUNCHER=ccache
+  '';
+
+  shellAliases = {
+    ls = "ls --color=auto";
+    l = "ls --color=auto -lh";
+    ll = "ls --color=auto -lhA";
+    grep = "grep --color=auto";
+    diff = "diff --color=auto";
+    ip = "ip -c";
+    wget = "wget -q --show-progress";
+    df = "df -h";
+    du = "du -h";
+    vi = "vim";
+    tmux = "tmux -u -2";
+    top = "btop";
+    ssh_hosts = "grep -iP -A1 '^Host\\s+' ~/.ssh/config";
+    ps_by_mem = "ps -eo pid,rss,comm= | awk '{proc[$3]+=$2} END {for (p in proc) {printf \"%-30s %10.2f MB\\n\", p, proc[p]/1024}}' | sort -k2nr | head 20";
+    gls = "git log --pretty=oneline --abbrev-commit | fzf --ansi --preview 'echo {} | cut -f 1 -d \" \" | xargs git show --color=always'";
+  }
+  // lib.optinalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    osinfo = ''printf "%s %s" "$(grep "^NAME=.*$" /etc/os-release | xargs | cut -d="=" -f2)" "$(uname -rm)"'';
+
+    dockup = "sudo systemctl start docker.service";
+    dockdown = "sudo systemctl stop docker.socket docker.service";
+    dockyeet = "docker system prune -af";
+    dockbuild = "docker build -f ./Dockerfile -t";
+  };
 in
 {
   zsh = {
@@ -19,17 +84,25 @@ in
     };
 
     enableCompletion = true;
-    autosuggestion.enable = true;
-    syntaxHighlighting.enable = true;
 
-    shellAliases = {
-      ls = "ls --color=auto";
-      l = "ls --color=auto -lh";
-      ll = "ls --color=auto -lhA";
-      grep = "grep --color=auto";
-      diff = "diff --color=auto";
-      ip = "ip -c";
-      wget = "wget -q --show-progress";
+    autosuggestion = {
+      enable = true;
+      highlight = "fg=#999";
+    };
+
+    syntaxHighlighting = {
+      enable = true;
+      highlighters = [
+        "brackets"
+        "pattern"
+      ];
+      styles = {
+        default = "none";
+        unknown-token = "fg=red,bold";
+        reserved-word = "fg=cyan,bold";
+        suffix-alias = "fg=green,underline";
+        global-alias = "fg=magenta";
+      };
     };
 
     plugins = [
@@ -243,115 +316,115 @@ in
       ignorecase = true;
     };
     extraConfig = ''
-    set nocompatible
+      set nocompatible
 
-    " Options
-    let mapleader = ' '
+      " Options
+      let mapleader = ' '
 
-    set number
-    set relativenumber
+      set number
+      set relativenumber
 
-    set mouse=a
+      set mouse=a
 
-    set noshowmode
+      set noshowmode
 
-    if has('clipboard')
-        set clipboard=unnamedplus
-    endif
+      if has('clipboard')
+          set clipboard=unnamedplus
+      endif
 
-    set breakindent
+      set breakindent
 
-    set undofile
+      set undofile
 
-    set ignorecase
-    set smartcase
+      set ignorecase
+      set smartcase
 
-    set signcolumn=yes
+      set signcolumn=yes
 
-    set updatetime=250
-    set timeoutlen=300
+      set updatetime=250
+      set timeoutlen=300
 
-    set splitright
-    set splitbelow
+      set splitright
+      set splitbelow
 
-    set list
-    set listchars=tab:»\ ,trail:·,nbsp:␣
+      set list
+      set listchars=tab:»\ ,trail:·,nbsp:␣
 
-    set cursorline
+      set cursorline
 
-    set scrolloff=10
+      set scrolloff=10
 
-    set confirm
+      set confirm
 
-    set sw=4 ts=4 sts=4 et ai
+      set sw=4 ts=4 sts=4 et ai
 
-    set incsearch
-    set hlsearch
+      set incsearch
+      set hlsearch
 
-    " tokyonight-night colors
-    set termguicolors
+      " tokyonight-night colors
+      set termguicolors
 
-    let s:tokyonight_path = expand('~/.vim/colors/tokyonight-night.vim')
-    if !filereadable(s:tokyonight_path)
-        silent execute '!curl --create-dirs -fLo '
-            \ . shellescape(s:tokyonight_path)
-            \ . ' https://raw.githubusercontent.com/folke/tokyonight.nvim/refs/heads/main/extras/vim/colors/tokyonight-night.vim'
-    endif
+      let s:tokyonight_path = expand('~/.vim/colors/tokyonight-night.vim')
+      if !filereadable(s:tokyonight_path)
+          silent execute '!curl --create-dirs -fLo '
+              \ . shellescape(s:tokyonight_path)
+              \ . ' https://raw.githubusercontent.com/folke/tokyonight.nvim/refs/heads/main/extras/vim/colors/tokyonight-night.vim'
+      endif
 
-    colorscheme tokyonight-night
+      colorscheme tokyonight-night
 
-    " Keymaps
+      " Keymaps
 
-    nmap <Esc> <cmd>nohlsearch<CR>
+      nmap <Esc> <cmd>nohlsearch<CR>
 
-    nmap <C-h> <C-w><C-h>
-    nmap <C-j> <C-w><C-j>
-    nmap <C-k> <C-w><C-k>
-    nmap <C-l> <C-w><C-l>
+      nmap <C-h> <C-w><C-h>
+      nmap <C-j> <C-w><C-j>
+      nmap <C-k> <C-w><C-k>
+      nmap <C-l> <C-w><C-l>
 
-    " vim-plug
-    let s:plug_path = expand('~/.vim/autoload/plug.vim')
-    if !filereadable(s:plug_path)
-        silent execute '!curl --create-dirs -fLo '
-            \ . shellescape(s:plug_path)
-            \ . ' https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-    endif
+      " vim-plug
+      let s:plug_path = expand('~/.vim/autoload/plug.vim')
+      if !filereadable(s:plug_path)
+          silent execute '!curl --create-dirs -fLo '
+              \ . shellescape(s:plug_path)
+              \ . ' https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+      endif
 
-    autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
-        \| PlugInstall --sync | source $MYVIMRC
-    \| endif
+      autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
+          \| PlugInstall --sync | source $MYVIMRC
+      \| endif
 
-    call plug#begin()
+      call plug#begin()
 
-    Plug 'tpope/vim-surround'
+      Plug 'tpope/vim-surround'
 
-    Plug 'tpope/vim-fugitive'
+      Plug 'tpope/vim-fugitive'
 
-    Plug 'scrooloose/syntastic'
+      Plug 'scrooloose/syntastic'
 
-    Plug 'vim-airline/vim-airline'
-    Plug 'vim-airline/vim-airline-themes'
+      Plug 'vim-airline/vim-airline'
+      Plug 'vim-airline/vim-airline-themes'
 
-    Plug 'neoclide/coc.nvim', {'branch': 'release'}
+      Plug 'neoclide/coc.nvim', {'branch': 'release'}
 
-    Plug 'vim-polyglot/vim-polyglot'
+      Plug 'vim-polyglot/vim-polyglot'
 
-    call plug#end()
+      call plug#end()
 
-    " vim-airline
-    let g:airline_theme='onedark'
+      " vim-airline
+      let g:airline_theme='onedark'
 
-    " vim-surround
-    let g:surround_no_mappings = 0
-    nmap sd <Plug>Dsurround
-    nmap sr <Plug>Csurround
-    nmap sR <Plug>CSurround
-    nmap sa <Plug>Ysurround
-    nmap sA <Plug>YSurround
-    xmap sa <Plug>VSurround
-    xmap sA <Plug>VgSurround
+      " vim-surround
+      let g:surround_no_mappings = 0
+      nmap sd <Plug>Dsurround
+      nmap sr <Plug>Csurround
+      nmap sR <Plug>CSurround
+      nmap sa <Plug>Ysurround
+      nmap sA <Plug>YSurround
+      xmap sa <Plug>VSurround
+      xmap sA <Plug>VgSurround
 
-    " vim: sw=4 ts=4 sts=4 et
+      " vim: sw=4 ts=4 sts=4 et
     '';
   };
 

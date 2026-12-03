@@ -1,13 +1,21 @@
-#!/bin/sh -e
+#!/usr/bin/env bash
+
+set -e
 
 GREEN='\033[1;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-echo -e "${YELLOW}Starting build...${NC}"
-nix --extra-experimental-features 'nix-command flakes' run .#build
+if [ -e /etc/NIXOS ]; then
+    echo -e "${YELLOW}Building and switching...${NC}"
+    sudo nixos-rebuild switch --flake ".#$(hostname)" "$@"
+else
+    echo -e "${YELLOW}Starting build...${NC}"
+    nix --extra-experimental-features 'nix-command flakes' run .#build
 
-echo -e "${YELLOW}Switching...${NC}"
-home-manager switch --flake .#$USER
+    echo -e "${YELLOW}Switching...${NC}"
+    home-manager switch --flake ".#$USER" "$@"
+fi
+
 
 echo -e "${GREEN}Switch to new generation complete!${NC}"
