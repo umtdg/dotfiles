@@ -12,7 +12,7 @@
     ],
 
     "network": {
-        "interface": "wlp0s20f3",
+        "interface": "wlp0s20f3"
     },
 
     "temperature#cpu": {

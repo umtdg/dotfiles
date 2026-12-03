@@ -79,8 +79,6 @@
       max-cache-ttl = 7200;
     };
   };
-
-  services.openssh.enable = true;
 }
 
 # vim: ai et sw=2 ts=2 sts=2

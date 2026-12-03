@@ -1,7 +1,7 @@
 {
     "include": [
-        "modules.jsonc",
-        "override.jsonc"
+        "override.jsonc",
+        "modules.jsonc"
     ],
 
     "height": 20,

@@ -3,6 +3,7 @@
   environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
   services.qemuGuest.enable = true;
   services.spice-vdagentd.enable = true;
+  services.openssh.enable = true;
 
   environment.systemPackages = with pkgs; [ gh ];
 }
