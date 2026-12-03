@@ -102,8 +102,57 @@ in
         reserved-word = "fg=cyan,bold";
         suffix-alias = "fg=green,underline";
         global-alias = "fg=magenta";
+        precommand = "fg=green,underline";
+        commandseparator = "fg=blue,bold";
+        autodirectory = "fg=green,underline";
+        path = "underline";
+        path_pathseparator = "";
+        path_prefix_pathseparator = "";
+        globbing = "fg=blue,bold";
+        history-expansion = "fg=blue,bold";
+        command-substitution = "none";
+        command-substitution-delimiter = "fg=magenta";
+        process-substitution = "none";
+        process-substitution-delimiter = "fg=magenta";
+        single-hyphen-option = "fg=magenta";
+        double-hyphen-option = "fg=magenta";
+        back-quoted-argument = "none";
+        back-quoted-argument-delimiter = "fg=blue,bold";
+        single-quoted-argument = "fg=yellow";
+        double-quoted-argument = "fg=yellow";
+        dollar-quoted-argument = "fg=yellow";
+        rc-quote = "fg=magenta";
+        dollar-double-quoted-argument = "fg=magenta";
+        back-double-quoted-argument = "fg=magenta";
+        back-dollar-quoted-argument = "fg=magenta";
+        assign = "none";
+        redirection = "fg=blue,bold";
+        comment = "fg=black,bold";
+        named-fd = "none";
+        numeric-fd = "none";
+        arg0 = "fg=green";
+        bracket-error = "fg=red,bold";
+        bracket-level-1 = "fg=blue,bold";
+        bracket-level-2 = "fg=green,bold";
+        bracket-level-3 = "fg=magenta,bold";
+        bracket-level-4 = "fg=yellow,bold";
+        bracket-level-5 = "fg=cyan,bold";
+        cursor-matchingbracket = "standout";
       };
     };
+
+    setOptions = [
+      "INTERACTIVE_COMMENTS"
+      "MAGIC_EQUAL_SUBST"
+      "NO_MATCH"
+      "NOTIFY"
+      "NUMERIC_GLOB_SORT"
+      "PROMPT_SUBST"
+      "HIST_VERIFY"
+      "HIST_NO_FUNCTIONS"
+    ];
+
+    inherit shellAliases;
 
     plugins = [
       {
@@ -120,60 +169,104 @@ in
 
     oh-my-zsh = {
       enable = true;
-      plugins = [ "git" ];
+      plugins = [
+        "git"
+        "fzf"
+      ];
       extraConfig = ''
         # Display red dots while waiting for completion
         COMPLETION_WAITING_DOTS="true"
       '';
     };
 
-    envExtra = lib.mkBefore ''
-      function insert_path() {
-        local new_path="$1"
-        local prepend="$2"
+    envExtra = lib.mkBefore (
+      shellEnv
+      + ''
 
-        case ":$PATH:" in
-          *:"$new_path":*) ;;
-          *)
-            if [ -z "$prepend" ]; then
-              PATH="''${PATH:+$PATH:}''${new_path}"
-            else
-              PATH="''${new_path}''${PATH:+:$PATH}"
-            fi
-            ;;
-        esac
-      }
+        [[ -d ~/.zsh/functions ]] && fpath=(~/.zsh/functions(:A) $fpath)
+      ''
+    );
 
-      [[ -d ~/.zsh/functions ]] && fpath=(~/.zsh/functions(:A) $fpath)
+    initContent = lib.mkMerge [
+      (lib.mkBefore ''
+        if [[ -r "$HOME/.cache/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
+          source "$HOME/.cache/p10k-instant-prompt-''${(%):-%n}.zsh";
+        fi
 
-      insert_path "$HOME/.local/share/bin"
-      insert_path "$HOME/.nix-profile/bin" 1
-      export PATH
+        if [[ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+          . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+          . /nix/var/nix/profiles/default/etc/profile.d/nix.sh
+        fi
+      '')
 
-      export EDITOR="nvim"
+      ''
+        autoload -Uz incognito
 
-      # Less colors
-      export LESS='-iFNR --use-color -Dd+r$Du+b'
-      export LESS_TERMCAP_mb=$'\E[1;31m'
-      export LESS_TERMCAP_md=$'\E[1;36m'
-      export LESS_TERMCAP_me=$'\E[0m'
-      export LESS_TERMCAP_so=$'\E[01;33m'
-      export LESS_TERMCAP_se=$'\E[0m'
-      export LESS_TERMCAP_us=$'\E[1;32m'
-      export LESS_TERMCAP_ue=$'\E[0m'
+        WORDCHARS=''${WORDCHARS// \/}
+        PROMPT_EOL_MARK=""
+        TIMEFMT=$'\nreal\t%E\nuser\t%U\nsys\t%S\ncpu\t%P'
 
-      export MANPAGER="less -R --use-color -Dd+r -Du+b"
-    '';
+        # Completion options
+        zstyle ':completion:*:*:*:*:*' menu select
+        zstyle ':completion:*' auto-description 'specify: %d'
+        zstyle ':completion:*' completer _expand _complete _match _correct _approximate
+        zstyle ':completion:*' format 'Completing %d'
+        zstyle ':completion:*' group-name '''
+        zstyle ':completion:*' list-colors '''
+        zstyle ':completion:*' list-prompt %SAt %p: Hit TAB for more, or the character to insert%s
+        zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+        zstyle ':completion:*' rehash true
+        zstyle ':completion:*' select-prompt %SScrolling active: current selection at %p%s
+        zstyle ':completion:*' use-compctl false
+        zstyle ':completion:*' verbose true
+        zstyle ':completion:*' list-colors "''${(s.:.)LS_COLORS}"
+        zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
+        zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
+        ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(bracketed-paste)
+        # Speed up pasting with auto suggest
+        pasteinit() {
+          OLD_SELF_INSERT=''${''${(s.:.)widgets[self-insert]}[2,3]}
+          zle -N self-insert url-quote-magic
+        }
+        pastefinish() {
+          zle -N self-insert $OLD_SELF_INSERT
+        }
+        zstyle :bracketed-paste-magic paste-init pasteinit
+        zstyle :bracketed-paste-magic paste-finish pastefinish
+      ''
+    ];
+  };
 
-    initContent = lib.mkBefore ''
-      if [[ -r "$HOME/.cache/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
-        source "$HOME/.cache/p10k-instant-prompt-''${(%):-%n}.zsh";
+  bash = {
+    enable = true;
+    historySize = 20000;
+    historyFileSize = 20000;
+    historyControl = [
+      "ignoreboth"
+      "erasedups"
+    ];
+    shellOptions = [
+      "histappend"
+      "histverify"
+      "autocd"
+      "checkwinsize"
+      "globstar"
+    ];
+
+    inherit shellAliases;
+
+    profileExtra = shellEnv;
+
+    initExtra = ''
+      HISTTIMEFORMAT='%F %T'
+      set -o notify
+
+      if [ "$EUID" -eq 0 ]; then
+          PS1='\[\e[1;31m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]# '
+      else
+          PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
       fi
-
-      if [[ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
-        . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-        . /nix/var/nix/profiles/default/etc/profile.d/nix.sh
-      fi
+      command -v fzf >/dev/null && eval "$(fzf --bash)"
     '';
   };
 
@@ -181,30 +274,18 @@ in
     enable = true;
     ignores = [ "*.swp" ];
 
-    signing = {
-      key = "7ACF523C6B63264D!";
-      signByDefault = true;
-    };
-
     settings = {
       user = {
         inherit name email;
       };
 
-      color = {
-        ui = true;
-        diff = "always";
-      };
-
-      init = {
-        defaultBranch = "main";
-      };
-
+      init.defaultBranch = "main";
       merge.tool = "vimdiff";
-
+      color.ui = true;
+      color.diff = "always";
       diff.wsErrorHighlight = "all";
-
       tag.forceSignAnnotated = false;
+      hooks."pre-commit".enabled = true;
 
       url = {
         "git@github.com:" = {
@@ -231,52 +312,7 @@ in
     };
   };
 
-  lazygit = {
-    enable = true;
-    settings = {
-      customCommands = [
-        {
-          key = "F";
-          command = "git fetch --prune --all";
-          context = "localBranches";
-          description = "Fetch with prune";
-          output = "log";
-        }
-      ];
-    };
-  };
-
-  ssh = {
-    enable = true;
-    enableDefaultConfig = false;
-    settings = {
-      "github.com" = {
-        User = "git";
-        IdentitiesOnly = true;
-        IdentityFile = "~/.ssh/id_github.pub";
-      };
-      "gitlab.com" = {
-        User = "git";
-        IdentitiesOnly = true;
-        IdentityFile = "~/.ssh/id_gitlab.pub";
-      };
-      "gitlab.archlinux.org" = {
-        User = "git";
-        IdentitiesOnly = true;
-        IdentityFile = "~/.ssh/id_arch_gitlab.pub";
-      };
-      "aur.archlinux.org" = {
-        User = "git";
-        IdentitiesOnly = true;
-        IdentityFile = "~/.ssh/id_arch_aur.pub";
-      };
-      "hf.co" = {
-        User = "git";
-        IdentitiesOnly = true;
-        IdentityFile = "~/.ssh/id_huggingface.pub";
-      };
-    };
-  };
+  lazygit.enable = true;
 
   tmux = {
     enable = true;
@@ -290,10 +326,6 @@ in
       set -g renumber-windows on
 
       set -g status-right ' #{?client_prefix,#[reverse]Locked#[noreverse] ,}"#{=21:pane_title}" %H:%M %d-%b-%y'
-
-      # -----------------------------------------------------------------------------
-      # Key bindings
-      # -----------------------------------------------------------------------------
 
       bind h select-pane -L
       bind j select-pane -D
@@ -426,27 +458,5 @@ in
 
       " vim: sw=4 ts=4 sts=4 et
     '';
-  };
-
-  alacritty = {
-    enable = true;
-    settings = {
-      general = {
-        import = [
-          "~/.config/alacritty/tokyonight_night.toml"
-        ];
-        live_config_reload = true;
-      };
-
-      env.TERM = "xterm-256color";
-
-      window = {
-        dynamic_title = true;
-        padding = {
-          x = 5;
-          y = 5;
-        };
-      };
-    };
   };
 }
