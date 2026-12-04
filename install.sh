@@ -290,7 +290,7 @@ step "Linking configuration and dotfiles"
 
 etc="$mnt/etc/nixos"
 for f in configuration.nix hardware-configuration.nix; do
-    if [ -e "$etc/$f" ] && [ -! -L "$etc/$f" ]; then
+    if [ -e "$etc/$f" ] && [ ! -L "$etc/$f" ]; then
         backup="$etc/$f.pre-install"
         warn "backing up existing $etc/$f as it is a real file and not a symlink"
         run mv -n "$etc/$f" "$backup"

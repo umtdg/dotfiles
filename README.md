@@ -11,13 +11,14 @@ Rofi configuration is stripped from [adi1090x/rofi](https://github.com/adi1090x/
 Download and run `install.sh` from the installer:
 
 ```shell
-# curl -fsSLO https://raw.githubusercontent.umtdg/dotfiles/nixos/install.sh
+# curl -fsSLO https://raw.githubusercontent.com/umtdg/dotfiles/nixos/install.sh
 # bash install.sh -H <host> -u <user>
 ```
 
 ### Manual
 
-After formatting and partitioning the disk, clone the repository:
+After formatting and partitioning, mount the root at `/mnt`, boot partition at
+`/mnt/boot`, and the rest the partitions, then clone the repo:
 
 ```shell
 # nix-shell -p stow
@@ -84,9 +85,10 @@ link all packages + host specific overrides at `<package>@<host>` directories.
 - Copy an existing host configuration to `nixos/hosts/<host>` and edit
 `configuration.nix`. `user`, `networking.hostName`, and `system.stateVersion`.
 - Create `sway@<host>/.config/sway/override.conf` (outputs, inputs, host-only rules)
-- Create `waybar@<host>/.config/waybar/override.conf` (`modules-right` and
+- Create `waybar@<host>/.config/waybar/override.json` (`modules-right` and
 hardware paths)
-- Follow [Installation](#installation). Step 3 generates the hardware configuration.
+- Follow [Installation](#installation). `nixos-generate-config` generates the
+hardware configuration.
 
 #### During installation
 
