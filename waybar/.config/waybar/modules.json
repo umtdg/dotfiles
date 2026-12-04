@@ -143,5 +143,5 @@
         "format-disconnected": "⚠  Disconnected",
         "format-alt": "   {bandwidthDownBytes}     {bandwidthUpBytes}",
         "tooltip-format": "{ifname} - {ipaddr}/{cidr}"
-    },
+    }
 }
