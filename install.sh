@@ -114,7 +114,7 @@ while getopts ':H:u:m:b:r:yh' opt; do
         y) assume_yes=true ;;
         h) usage; exit 0 ;;
         :) usage >&2; rage_quit "option -$OPTARG needs a value" ;;
-        *) usage >$2; rage_quit "unknown option -$OPTARG" ;;
+        *) usage >&2; rage_quit "unknown option -$OPTARG" ;;
     esac
 done
 
@@ -211,22 +211,22 @@ else
     cat >"$host_cfg" <<EOF
 { ... }:
 let
-    user = "$user";
+  user = "$user";
 in
 {
-    imports = [
-        ./hardware-configuration.nix
-        ../../modules
-    ];
+  imports = [
+    ./hardware-configuration.nix
+    ../../modules
+  ];
 
-    _module.args = {
-        inherit user;
-        dotfiles = "/home/\${user}/dotfiles";
-    };
+  _module.args = {
+    inherit user;
+    dotfiles = "/home/\${user}/dotfiles";
+  };
 
-    networking.hostName = "$host";
+  networking.hostName = "$host";
 
-    system.stateVersion = "$state_version";
+  system.stateVersion = "$state_version";
 }
 
 # vim: ai et sw=2 ts=2 sts=2
@@ -255,7 +255,7 @@ EOF
     new_host=true
     ok "created $host_cfg (stateVersion $state_version) and empty sway/waybar overrides"
 
-    if ! assume_yes && confirm "Edit configuration.nix before installing?"; then
+    if ! $assume_yes && confirm "Edit configuration.nix before installing?"; then
         "${EDITOR:-vim}" "$host_cfg"
     fi
 fi
@@ -290,7 +290,7 @@ step "Linking configuration and dotfiles"
 
 etc="$mnt/etc/nixos"
 for f in configuration.nix hardware-configuration.nix; do
-    if [ -e "$etc/$f" ] && [ -! L "$etc/$f" ]; then
+    if [ -e "$etc/$f" ] && [ -! -L "$etc/$f" ]; then
         backup="$etc/$f.pre-install"
         warn "backing up existing $etc/$f as it is a real file and not a symlink"
         run mv -n "$etc/$f" "$backup"
@@ -304,14 +304,14 @@ HOME="$home" "$repo/stow-host.sh" "${stow_args[@]}"
 if [ "$(readlink -f "$etc/configuration.nix")" != "$host_cfg" ]; then
     rage_quit "$etc/configuration.nix does not point at $host_cfg. previous stow step may be skipped."
 fi
-ok "$etc/configuration.nix -> $hsot"
+ok "$etc/configuration.nix -> $host"
 
 step "Ownership of $home"
 
 note "the first normal user gets UID 1000 and group users (100)"
 run chown -R -h 1000:100 "$home"
 
-step "Installin NixOS"
+step "Installing NixOS"
 
 note "builds the system first. a failed build changes nothing on $mnt"
 run env NIXOS_CONFIG="$host_cfg" nixos-install --root "$mnt"

@@ -2,13 +2,18 @@
 
 My dotfiles and NixOS configuration using stow with support for multiple hosts.
 
-Rofi configuration is stripped from [here](https://github.com/adi1090x/rofi)
+Rofi configuration is stripped from [adi1090x/rofi](https://github.com/adi1090x/rofi).
 
 ## Installation
 
 ### Automatic
 
-Download and run `install.sh` from the installer.
+Download and run `install.sh` from the installer:
+
+```shell
+# curl -fsSLO https://raw.githubusercontent.umtdg/dotfiles/nixos/install.sh
+# bash install.sh -H <host> -u <user>
+```
 
 ### Manual
 
@@ -74,9 +79,19 @@ link all packages + host specific overrides at `<package>@<host>` directories.
 
 ### Adding a host
 
-Create a new directory inside `nixos/hosts` and copy an existing
-`configuration.nix` file, then edit it according to host needs. Do not forget to
-update its `system.stateVersion` accordingly.
+#### Manually
+
+- Copy an existing host configuration to `nixos/hosts/<host>` and edit
+`configuration.nix`. `user`, `networking.hostName`, and `system.stateVersion`.
+- Create `sway@<host>/.config/sway/override.conf` (outputs, inputs, host-only rules)
+- Create `waybar@<host>/.config/waybar/override.conf` (`modules-right` and
+hardware paths)
+- Follow [Installation](#installation). Step 3 generates the hardware configuration.
+
+#### During installation
+
+`install.sh` creates all of these automatically as stub files and only thing
+need to be done is to commit them after the installation.
 
 ## Helpful Scripts
 
@@ -89,6 +104,8 @@ update its `system.stateVersion` accordingly.
   numbers from `/dev/urandom`
 - `randompass` - Generate random string of given length using uppercase, lowercase
   letters, numbers and special symbols from `/dev/urandom`
+- `screenshot` - Take a screenshot of a selection, all outputs, the focused
+  monitor, or the focused window
 - `sort-by-size` - Display top 10 largest files/directories in a directory
 - `webapp-install` - The same script as
   [omarchy-webapp-install](https://github.com/basecamp/omarchy/blob/dev/bin/omarchy-webapp-install)
