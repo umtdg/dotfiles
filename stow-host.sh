@@ -39,6 +39,10 @@ else
     dim=''
     red=''
     green=''
+    yellow=''
+    blue=''
+    cyan=''
+    reset=''
 fi
 
 function rage_quit() {
@@ -81,7 +85,7 @@ while getopts ':RDnyH:t:h' opt; do
     esac
 done
 shift $((OPTIND - 1))
-[ $# -eq 0 ] || rage_quit "unexpectec argument: $1"
+[ $# -eq 0 ] || rage_quit "unexpected argument: $1"
 
 cd "$(dirname "$(readlink -f "$0")")"
 
